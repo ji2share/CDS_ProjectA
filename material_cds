@@ -1,0 +1,35 @@
+CLASS zeb_amdp_tf DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+    INTERFACES: if_amdp_marker_hdb.
+    CLASS-METHODS get_data FOR TABLE FUNCTION ZEB_TF_Mat.
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+CLASS zeb_amdp_tf IMPLEMENTATION.
+
+  METHOD get_data BY DATABASE FUNCTION FOR HDB LANGUAGE SQLSCRIPT
+                          OPTIONS READ-ONLY USING
+                            mara makt ZEB_MATNR i_material.
+
+
+    it_matnr = select * from i_material;
+
+    it_material = select * from ZEB_MATNR( p_mtart => 'FERT', p_matkl => '02');
+
+    it_data = select mara.mandt, mara.matnr, mara.mtart, mara.ntgew,
+                     makt.maktx
+                 from mara
+                 left outer join makt
+                  on mara.matnr = makt.matnr and makt.spras = 'E'
+                  where mara.mtart = :p_mtart;
+
+    RETURN select mandt as client, matnr as material, mtart as mat_type,
+                        maktx as mat_text from :it_data;
+
+  ENDMETHOD.
+ENDCLASS.
